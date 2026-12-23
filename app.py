@@ -48,15 +48,6 @@ TESTS = {
 }
 TAILS = {"Two-tailed": "two", "Left-tailed": "left", "Right-tailed": "right"}
 
-def parse_raw_values(raw, label):
-    try:
-        values = np.array([float(v.strip()) for v in raw.replace("\n", ",").split(",") if v.strip() != ""], dtype=float)
-    except ValueError:
-        raise ValueError(f"{label}: enter numeric values separated by commas or new lines.")
-    if len(values) < 2 or not np.all(np.isfinite(values)):
-        raise ValueError(f"{label}: enter at least two valid numeric observations.")
-    return values
-
 def fmt(x, digits=5):
     return f"{x:.{digits}f}" if np.isfinite(x) else str(x)
 
@@ -241,134 +232,51 @@ def run_test():
         note="Independent groups; binary outcome; pooled expected successes and failures should be sufficiently large in both groups."
         if min(n1*pooled,n1*(1-pooled),n2*pooled,n2*(1-pooled))<5: st.warning("At least one pooled expected cell count is below 5; consider an exact method.")
     elif code in ("t_1","t_pooled","t_welch"):
-        if code == "t_1":
+        if code=="t_1":
             st.markdown("**Use when:** testing one population mean with unknown population SD.")
-            entry = st.radio("Data entry method", ["Summary statistics", "Raw observations"], horizontal=True, key="t1_entry")
-            mu=st.number_input("Hypothesized mean", value=20.0)
-            if entry == "Raw observations":
-                raw=st.text_area("Sample observations (comma-separated or one per line)", "12, 15, 14, 18, 16", key="t1_raw")
-                try: values=parse_raw_values(raw, "Sample observations")
-                except ValueError as e: st.error(str(e)); return
-                n=len(values); m=float(np.mean(values)); s=float(np.std(values, ddof=1)); sv=s*s
-                with st.expander("Show calculated values"):
-                    st.latex(r"\bar{x}=\frac{\sum x_i}{n}")
-                    st.write(f"Sample size: n = {n}")
-                    st.write(f"Sample mean: x̄ = {m:.6g}")
-                    st.latex(r"s^2=\frac{\sum (x_i-\bar{x})^2}{n-1}")
-                    st.write(f"Sample variance: s² = {sv:.6g}")
-                    st.write(f"Sample standard deviation: s = {s:.6g}")
-            else:
-                n=st.number_input("Sample size",min_value=2,value=16); m=st.number_input("Sample mean",value=21.5); s=st.number_input("Sample SD",min_value=0.000001,value=4.0); sv=s*s
-            if s <= 0: st.error("Sample standard deviation must be positive."); return
+            n=st.number_input("Sample size",min_value=2,value=16); m=st.number_input("Sample mean",value=21.5); s=st.number_input("Sample SD",min_value=0.000001,value=4.0); mu=st.number_input("Hypothesized mean",value=20.0)
             df=n-1; stat=(m-mu)/(s/np.sqrt(n)); formula=r"t=\frac{\bar X-\mu_0}{s/\sqrt n}"; sub=f"({m} − {mu}) / ({s}/√{n})"; param="μ"; null=mu
             note="Random independent observations; quantitative outcome; population approximately normal for small n, with no severe outliers. For large n, t inference is more robust."
         else:
             st.markdown("**Use when:** comparing two independent means with unknown population SDs.")
-            entry = st.radio("Data entry method", ["Summary statistics", "Raw observations"], horizontal=True, key=f"{code}_entry")
+            c1,c2=st.columns(2)
+            with c1:
+                n1=st.number_input("Sample 1 size",min_value=2,value=20); m1=st.number_input("Sample 1 mean",value=78.0); s1=st.number_input("Sample 1 SD",min_value=0.000001,value=8.0)
+            with c2:
+                n2=st.number_input("Sample 2 size",min_value=2,value=18); m2=st.number_input("Sample 2 mean",value=73.0); s2=st.number_input("Sample 2 SD",min_value=0.000001,value=9.0)
             d0=st.number_input("Hypothesized difference (μ₁−μ₂)",value=0.0)
-            if entry == "Raw observations":
-                c1,c2=st.columns(2)
-                with c1: raw1=st.text_area("Group 1 observations", "12, 15, 14, 18, 16", key=f"{code}_raw1")
-                with c2: raw2=st.text_area("Group 2 observations", "10, 13, 12, 15, 14", key=f"{code}_raw2")
-                try: v1=parse_raw_values(raw1,"Group 1 observations"); v2=parse_raw_values(raw2,"Group 2 observations")
-                except ValueError as e: st.error(str(e)); return
-                n1,n2=len(v1),len(v2); m1,m2=float(np.mean(v1)),float(np.mean(v2)); s1,s2=float(np.std(v1,ddof=1)),float(np.std(v2,ddof=1))
-                with st.expander("Show calculated values"):
-                    st.write(f"Group 1: n₁ = {n1}, mean = {m1:.6g}, variance = {s1*s1:.6g}, SD = {s1:.6g}")
-                    st.write(f"Group 2: n₂ = {n2}, mean = {m2:.6g}, variance = {s2*s2:.6g}, SD = {s2:.6g}")
-            else:
-                c1,c2=st.columns(2)
-                with c1:
-                    n1=st.number_input("Sample 1 size",min_value=2,value=20); m1=st.number_input("Sample 1 mean",value=78.0); s1=st.number_input("Sample 1 SD",min_value=0.000001,value=8.0)
-                with c2:
-                    n2=st.number_input("Sample 2 size",min_value=2,value=18); m2=st.number_input("Sample 2 mean",value=73.0); s2=st.number_input("Sample 2 SD",min_value=0.000001,value=9.0)
-            if s1 <= 0 or s2 <= 0: st.error("Sample standard deviations must be positive."); return
             if code=="t_pooled":
                 sp2=((n1-1)*s1*s1+(n2-1)*s2*s2)/(n1+n2-2); sp=np.sqrt(sp2)
                 se=sp*np.sqrt(1/n1+1/n2); df=n1+n2-2
                 formula=r"t=\frac{(\bar X_1-\bar X_2)-\Delta_0}{s_p\sqrt{1/n_1+1/n_2}},\quad s_p^2=\frac{(n_1-1)s_1^2+(n_2-1)s_2^2}{n_1+n_2-2}"
                 sub=f"[({m1}−{m2})−{d0}] / [{sp:.5f}√(1/{n1}+1/{n2})]"
                 note="Independent random samples; approximately normal populations for small samples; equal population variances are assumed."
-                with st.expander("Show calculated values"):
-                    st.write(f"Sample variances: s₁² = {s1*s1:.6g}; s₂² = {s2*s2:.6g}")
-                    st.write(f"Pooled variance: sₚ² = {sp2:.6g}; pooled SD: sₚ = {sp:.6g}")
+                if max(s1,s2)/min(s1,s2)>2: st.warning("The sample SDs differ substantially. Reconsider the equal-variance assumption; Welch's test is often safer.")
             else:
                 a=s1*s1/n1; b=s2*s2/n2; se=np.sqrt(a+b)
                 df=(a+b)**2/(a*a/(n1-1)+b*b/(n2-1))
-                formula=r"t=\frac{(\bar X_1-\bar X_2)-\Delta_0}{\sqrt{s_1^2/n_1+s_2^2/n_2}}"
+                formula=r"t=\frac{(\bar X_1-\bar X_2)-\Delta_0}{\sqrt{s_1^2/n_1+s_2^2/n_2}},\quad \nu=\frac{(a+b)^2}{a^2/(n_1-1)+b^2/(n_2-1)}"
                 sub=f"[({m1}−{m2})−{d0}] / √({s1}²/{n1}+{s2}²/{n2})"
                 note="Independent random samples; do not assume equal population variances; approximate normality/no severe outliers for small samples."
-                with st.expander("Show calculated values"):
-                    st.write(f"Sample variances: s₁² = {s1*s1:.6g}; s₂² = {s2*s2:.6g}")
-                    st.write(f"Standard error = {se:.6g}; Welch degrees of freedom = {df:.6g}")
             stat=((m1-m2)-d0)/se; param="μ₁−μ₂"; null=d0
         dist_name="t"; dist=t_dist
     elif code == "t_paired":
-        st.markdown("**Use when:** the same people/items are measured twice, or observations are naturally matched.")
-        entry=st.radio("Data entry method",["Summary statistics of differences","Raw paired observations","Raw paired differences"],horizontal=True,key="paired_entry")
-        d0=st.number_input("Hypothesized mean difference (μd₀)",value=0.0)
-        if entry == "Summary statistics of differences":
-            n=st.number_input("Number of paired differences (n)",min_value=2,value=12); md=st.number_input("Mean paired difference (d̄)",value=2.4); sd=st.number_input("SD of paired differences (sᵈ)",min_value=0.000001,value=3.0)
-        elif entry == "Raw paired differences":
-            raw=st.text_area("Paired differences (comma-separated or one per line)","2, 1, 3, 4, 2",key="paired_diff_raw")
-            try: diffs=parse_raw_values(raw,"Paired differences")
-            except ValueError as e: st.error(str(e)); return
-            n=len(diffs); md=float(np.mean(diffs)); sd=float(np.std(diffs,ddof=1))
-            with st.expander("Show calculated values"):
-                st.write(f"Number of pairs: n = {n}; mean difference = {md:.6g}; variance = {sd*sd:.6g}; SD = {sd:.6g}")
-        else:
-            c1,c2=st.columns(2)
-            with c1: raw1=st.text_area("First measurements", "12, 15, 14, 18, 16",key="paired_raw1")
-            with c2: raw2=st.text_area("Second measurements", "10, 14, 11, 15, 14",key="paired_raw2")
-            try: v1=parse_raw_values(raw1,"First measurements"); v2=parse_raw_values(raw2,"Second measurements")
-            except ValueError as e: st.error(str(e)); return
-            if len(v1)!=len(v2): st.error("The two paired lists must contain the same number of observations."); return
-            diffs=v1-v2; n=len(diffs); md=float(np.mean(diffs)); sd=float(np.std(diffs,ddof=1))
-            with st.expander("Show calculated values"):
-                st.write(f"Number of pairs: n = {n}; mean difference = {md:.6g}; variance of differences = {sd*sd:.6g}; SD of differences = {sd:.6g}")
-        if sd <= 0: st.error("SD of paired differences must be positive."); return
+        st.markdown("**Use when:** the same people/items are measured twice, or observations are naturally matched. Enter the paired differences.")
+        n=st.number_input("Number of paired differences (n)",min_value=2,value=12); md=st.number_input("Mean paired difference (d̄)",value=2.4); sd=st.number_input("SD of paired differences (sᵈ)",min_value=0.000001,value=3.0); d0=st.number_input("Hypothesized mean difference (μd₀)",value=0.0)
         df=n-1; stat=(md-d0)/(sd/np.sqrt(n)); formula=r"t=\frac{\bar d-\mu_{d0}}{s_d/\sqrt n}"; sub=f"({md} − {d0}) / ({sd}/√{n})"; param="μd"; null=d0; dist_name="t"; dist=t_dist
         note="Paired observations; analyze within-pair differences. Differences should be independent across pairs and approximately normal for small n."
     elif code == "chi_var":
         st.markdown("**Use when:** testing a single normally distributed population variance σ².")
-        entry=st.radio("Data entry method",["Summary statistics","Raw observations"],horizontal=True,key="chi_var_entry")
-        if entry == "Raw observations":
-            raw=st.text_area("Sample observations (comma-separated or one per line)","12, 15, 14, 18, 16",key="chi_var_raw")
-            try: values=parse_raw_values(raw,"Sample observations")
-            except ValueError as e: st.error(str(e)); return
-            n=len(values); sv=float(np.var(values,ddof=1))
-            with st.expander("Show calculated values"):
-                st.write(f"Sample size: n = {n}; sample variance: s² = {sv:.6g}; sample SD = {np.sqrt(sv):.6g}")
-        else:
-            n=st.number_input("Sample size",min_value=2,value=20); sv=st.number_input("Sample variance (s²)",min_value=0.000001,value=25.0)
-        v0=st.number_input("Hypothesized population variance (σ₀²)",min_value=0.000001,value=16.0)
-        if sv <= 0: st.error("Sample variance must be positive."); return
+        n=st.number_input("Sample size",min_value=2,value=20); sv=st.number_input("Sample variance (s²)",min_value=0.000001,value=25.0); v0=st.number_input("Hypothesized population variance (σ₀²)",min_value=0.000001,value=16.0)
         df=n-1; stat=(df*sv)/v0; formula=r"\chi^2=\frac{(n-1)s^2}{\sigma_0^2}"; sub=f"({n}−1)×{sv}/{v0}"; param="σ²"; null=v0; dist_name="Chi-square"; dist=chi2
         note="A random sample from a normally distributed population is essential. This test is sensitive to non-normality."
     elif code == "chi_gof":
         st.markdown("**Use when:** comparing observed counts in one categorical variable with a specified theoretical distribution.")
         raw_o=st.text_input("Observed frequencies (comma-separated)", "18,22,20,40")
-        expected_method=st.radio("Expected frequencies",["Enter expected counts","Calculate from hypothesized proportions"],horizontal=True)
-        if expected_method == "Enter expected counts":
-            raw_e=st.text_input("Expected frequencies (counts, comma-separated)", "25,25,25,25")
-        else:
-            k_guess=len([v for v in raw_o.split(",") if v.strip()])
-            equal=st.checkbox("All categories have equal expected proportions",value=True)
-            if equal:
-                proportions=np.repeat(1.0/max(k_guess,1),max(k_guess,1))
-            else:
-                raw_p=st.text_input("Hypothesized proportions (comma-separated)", "0.25,0.25,0.25,0.25")
-                try: proportions=np.array([float(v.strip()) for v in raw_p.split(",")])
-                except ValueError: st.error("Enter valid numeric hypothesized proportions."); return
-            raw_e=None
+        raw_e=st.text_input("Expected frequencies (counts, comma-separated)", "25,25,25,25")
         try:
             obs=np.array([float(v.strip()) for v in raw_o.split(",")])
-            if expected_method == "Calculate from hypothesized proportions":
-                if len(proportions)!=len(obs) or np.any(proportions<=0) or not np.isclose(proportions.sum(),1):
-                    raise ValueError("Hypothesized proportions must be positive, match the number of categories, and sum to 1.")
-                exp=obs.sum()*proportions
-            else:
-                exp=np.array([float(v.strip()) for v in raw_e.split(",")])
+            exp=np.array([float(v.strip()) for v in raw_e.split(",")])
             if len(obs)<2 or len(obs)!=len(exp) or not np.all(np.isfinite(obs)) or not np.all(np.isfinite(exp)) or np.any(obs<0) or np.any(exp<=0) or not np.allclose(obs,np.round(obs)):
                 raise ValueError("Invalid frequency lists.")
             if not np.isclose(obs.sum(),exp.sum()):
@@ -382,9 +290,7 @@ def run_test():
         sub=f"Σ(Oᵢ−Eᵢ)²/Eᵢ across {k} categories"
         param="category probabilities"; null="the specified proportions"; dist_name="Chi-square"; dist=chi2; tail="right"
         note="One random sample; categories are mutually exclusive and exhaustive; expected counts should generally be at least 5. If distribution parameters are estimated from the sample, subtract the number estimated from df."
-        with st.expander("Show calculated values"):
-            st.write("Observed and expected frequencies", pd.DataFrame({"Observed":obs.astype(int),"Expected":exp}))
-            st.latex(r"E_i=Np_i")
+        st.write("Observed and expected frequencies", pd.DataFrame({"Observed":obs.astype(int),"Expected":exp}))
         if np.any(exp<5): st.warning("Some expected frequencies are below 5; the chi-square approximation may be unreliable.")
     else:
         st.markdown("**Enter a contingency table**. Rows and columns represent categories. Use comma-separated counts, one row per line.")
@@ -405,10 +311,8 @@ def run_test():
         param="association / category distribution"; null="no association / same distributions"
         dist_name="Chi-square"; dist=chi2; tail="right"
         note="Independent observations; categories are mutually exclusive; expected cell counts should generally be at least 5 (rules vary by textbook)."
-        with st.expander("Show calculated values"):
-            st.write("Observed counts", pd.DataFrame(table))
-            st.write("Expected counts", pd.DataFrame(expected).round(3))
-            st.latex(r"E_{ij}=\frac{(\text{row total})(\text{column total})}{N}")
+        st.write("Observed counts", pd.DataFrame(table))
+        st.write("Expected counts", pd.DataFrame(expected).round(3))
         if np.any(expected<5): st.warning("Some expected cell counts are below 5. The chi-square approximation may be unreliable; consider combining categories only when substantively justified or using an exact procedure.")
         if code=="chi_ind": st.info("Interpretation: tests whether the two categorical variables are associated in one population.")
         else: st.info("Interpretation: tests whether category distributions are the same across populations/groups.")
