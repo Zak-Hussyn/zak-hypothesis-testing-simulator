@@ -319,12 +319,12 @@ def run_test():
                 st.write(f"Number of pairs: n = {n}; mean difference = {md:.6g}; variance = {sd*sd:.6g}; SD = {sd:.6g}")
         else:
             c1,c2=st.columns(2)
-            with c1: raw1=st.text_area("First measurements", "12, 15, 14, 18, 16",key="paired_raw1")
-            with c2: raw2=st.text_area("Second measurements", "10, 14, 11, 15, 14",key="paired_raw2")
-            try: v1=parse_raw_values(raw1,"First measurements"); v2=parse_raw_values(raw2,"Second measurements")
+            with c1: raw1=st.text_area("Before Measurements", "12, 15, 14, 18, 16",key="paired_raw1")
+            with c2: raw2=st.text_area("After Measurements", "10, 14, 11, 15, 14",key="paired_raw2")
+            try: v1=parse_raw_values(raw1,"Before Measurements"); v2=parse_raw_values(raw2,"After Measurements")
             except ValueError as e: st.error(str(e)); return
             if len(v1)!=len(v2): st.error("The two paired lists must contain the same number of observations."); return
-            diffs=v1-v2; n=len(diffs); md=float(np.mean(diffs)); sd=float(np.std(diffs,ddof=1))
+            diffs=v2-v1; n=len(diffs); md=float(np.mean(diffs)); sd=float(np.std(diffs,ddof=1))
             with st.expander("Show calculated values"):
                 st.write(f"Number of pairs: n = {n}; mean difference = {md:.6g}; variance of differences = {sd*sd:.6g}; SD of differences = {sd:.6g}")
         if sd <= 0: st.error("SD of paired differences must be positive."); return
