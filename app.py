@@ -251,18 +251,6 @@ def run_test():
         df=None
         param="p₁−p₂"; null=d0; dist_name="Z"; dist=norm
         note="Independent groups; binary outcome. For zero hypothesized difference, pooled standard error is used. For nonzero hypothesized difference, unpooled standard error is used."
-        '''
-        if d0 != 0:
-            st.warning("The conventional pooled two-proportion Z procedure tests p₁−p₂=0. For a nonzero null difference, a different method is required. Set the hypothesized difference to 0.")
-            return
-        pooled=(x1+x2)/(n1+n2); se=np.sqrt(pooled*(1-pooled)*(1/n1+1/n2))
-        stat=(x1/n1-x2/n2)/se; df=None
-        formula=r"Z=\frac{\hat p_1-\hat p_2}{\sqrt{\hat p(1-\hat p)(1/n_1+1/n_2)}}"
-        sub=f"({x1}/{n1} − {x2}/{n2}) / √[{pooled:.5f}(1−{pooled:.5f})(1/{n1}+1/{n2})]"
-        param="p₁−p₂"; null=0; dist_name="Z"; dist=norm
-        note="Independent groups; binary outcome; pooled expected successes and failures should be sufficiently large in both groups."
-        if min(n1*pooled,n1*(1-pooled),n2*pooled,n2*(1-pooled))<5: st.warning("At least one pooled expected cell count is below 5; consider an exact method.")
-    '''
     elif code in ("t_1","t_pooled","t_welch"):
         if code == "t_1":
             st.markdown("**Use when:** testing one population mean with unknown population SD.")
