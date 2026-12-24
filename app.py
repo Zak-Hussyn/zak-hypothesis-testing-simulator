@@ -475,49 +475,64 @@ It covers Z-tests, t-tests, and chi-square tests. Rather than simply producing a
 - Calculating and interpreting the p-value
 - Making a statistical decision
 - Drawing a conclusion in the context of the problem
+
 **The simulator demonstrates two approaches to hypothesis testing:**
-Critical-value approach: Compare the calculated test statistic with the critical value(s).
-P-value approach: Compare the p-value with the selected significance level.
+Critical-value approach:
+Compare the calculated test statistic with the critical value(s).
+
+P-value approach:
+Compare the p-value with the selected significance level.
 Both approaches should lead to the same statistical decision, apart from possible rounding differences.
+
 **2. Understanding the Two Approaches**
 A. Critical-value approach
 In this approach, the calculated test statistic is compared with the critical value obtained from the relevant probability distribution.
 If the test statistic falls in the rejection region, reject the null hypothesis.
 If it does not fall in the rejection region, fail to reject the null hypothesis.
 The simulator displays the critical value(s) and illustrates the rejection region graphically.
+
 B. P-value approach
 The p-value measures how unusual the observed test statistic, or a more extreme result, would be if the null hypothesis were true.
 Compare the p-value with the significance level (α):
 If p-value ≤ α, reject the null hypothesis.
 If p-value > α, fail to reject the null hypothesis.
 Important: A p-value is not the probability that the null hypothesis is true.
+
 **3. How to Use the Simulator**
 Follow these steps when solving a hypothesis-testing problem.
 Step 1: Select the appropriate test
 Choose the test that matches the information and requirements of your textbook problem. Use the test selection guide in Section 4.
+
 Step 2: Enter the required information
 Enter the sample information, hypothesized parameter, and other values requested by the selected test.
 Check your entries carefully. For example, distinguish between population standard deviation (σ) and sample standard deviation (s).
+
 Step 3: Select the significance level
 Choose the significance level (α), such as:
 0.01 (1%)
 0.05 (5%)
 0.10 (10%)
 Unless your question specifies otherwise, use the significance level given in the problem.
-**Step 4: Select the alternative hypothesis or tail**
+
+Step 4: Select the alternative hypothesis or tail
 Where applicable, select the appropriate alternative hypothesis:
 Left-tailed test: H₁: parameter < hypothesized value.
 Right-tailed test: H₁: parameter > hypothesized value.
 Two-tailed test: H₁: parameter ≠ hypothesized value.
 The choice must be based on the wording of the research or textbook problem.
-**Step 5: Run the test**
+
+Step 5: Run the test
 After entering the required information, run the test to obtain the results.
-**Step 6: Study the results**
+
+Step 6: Study the results
 Examine the test statistic, degrees of freedom (where applicable), critical value(s), p-value, graphical representation, and final decision.
-**Step 7: Interpret the conclusion**
+
+Step 7: Interpret the conclusion
 Do not stop at the numerical decision. Explain what the result means in the context of the original problem.
+
 **4. Which Test Should I Select?**
 Use the following guide to identify the appropriate procedure.
+
 One population mean, known population standard deviation
 **One-sample Z-test for a mean**
 
@@ -555,29 +570,41 @@ Comparison of categorical distributions across populations or groups
 **Chi-square test of homogeneity**
 
 A note about selecting tests: The sample size alone does not determine whether you should use a Z-test or t-test. Consider the parameter being tested, whether the population standard deviation is known, the sampling design, and the assumptions of the procedure.
+
 **5. Understanding the Main Results**
 When you run a test, pay attention to the following outputs.
+
 **Test statistic**
 The test statistic measures how far the sample result is from the value specified under the null hypothesis, expressed in units of its standard error or through the relevant test distribution.
+
 **Degrees of freedom (df)**
 Degrees of freedom are used to determine the appropriate reference distribution for certain tests, particularly t-tests and chi-square tests.
+
 **Critical value(s)**
 These are the boundary values separating the rejection and non-rejection regions for the selected significance level and alternative hypothesis.
+
 **Rejection region**
 The rejection region contains values of the test statistic that provide sufficient evidence against the null hypothesis at the selected significance level.
+
 **P-value**
 The p-value indicates how extreme the observed result is under the assumption that the null hypothesis is true.
+
 **Decision**
 The simulator indicates whether to reject or fail to reject the null hypothesis.
-Conclusion
+
+**Conclusion**
 The conclusion translates the statistical decision into an interpretation related to the original problem.
+
 **6. Important Statistical Interpretations**
 Remember these rules when writing your answers:
 Rejecting H₀ means that the sample provides sufficient statistical evidence in favour of H₁ at the selected significance level.
+
 Failing to reject H₀ does not prove that H₀ is true.
+
 Statistical significance does not necessarily mean practical importance.
 A statistically significant result does not automatically establish causation.
 The validity of a statistical test depends on whether its assumptions and conditions are reasonably satisfied.
+
 **7. Special Instructions for Certain Tests**
 Paired-sample t-test
 This simulator requires you to enter the paired differences rather than the two original sets of observations. Calculate each difference consistently, for example, before minus after.
@@ -606,6 +633,7 @@ Write your own conclusion before reading the simulator's conclusion.
 Change the significance level and observe how the decision may change.
 Try left-tailed, right-tailed, and two-tailed alternatives where appropriate.
 Practise with different numerical values rather than relying on one example.
+
 **9. Final Advice**
 The purpose of this simulator is not to replace your understanding of hypothesis testing or your textbook calculations. It is a learning tool that helps you connect mathematical procedures with graphical representations and statistical interpretations.
 Do not merely memorise which button to click. Understand why a particular test is selected, how its statistic is calculated, and what its result tells you.
