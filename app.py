@@ -250,6 +250,7 @@ def run_test():
             sub=f"(({p1:.5f} − {p2:.5f}) − {d0}) / √[{p1:.5f}×{q1:.5f}/{n1} + {p2:.5f}×{q2:.5f}/{n2}]"
         df=None
         param="p₁−p₂"; null=d0; dist_name="Z"; dist=norm
+        note="Independent groups; binary outcome. For zero hypothesized difference, pooled standard error is used. For nonzero hypothesized difference, unpooled standard error is used."
         '''
         if d0 != 0:
             st.warning("The conventional pooled two-proportion Z procedure tests p₁−p₂=0. For a nonzero null difference, a different method is required. Set the hypothesized difference to 0.")
