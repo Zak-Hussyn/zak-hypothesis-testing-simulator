@@ -359,10 +359,10 @@ def run_test():
     elif code == "chi_gof":
         st.markdown("**Use when:** comparing observed counts in one categorical variable with a specified theoretical distribution.")
         raw_o=st.text_input("Observed frequencies (comma-separated)", "18,22,20,40")
-        expected_method=st.radio("Expected frequencies",["Enter expected counts","Calculate from hypothesized proportions"],horizontal=True)
+        expected_method=st.radio("Expected frequencies",["Enter expected counts","Calculate from hypothesized proportions", "Calculate from a theoretical distribution"], horizontal=True)
         if expected_method == "Enter expected counts":
             raw_e=st.text_input("Expected frequencies (counts, comma-separated)", "25,25,25,25")
-        else:
+        elif expected_method == "Calculate from hypothesized proportions":
             k_guess=len([v for v in raw_o.split(",") if v.strip()])
             equal=st.checkbox("All categories have equal expected proportions",value=True)
             if equal:
@@ -371,7 +371,32 @@ def run_test():
                 raw_p=st.text_input("Hypothesized proportions (comma-separated)", "0.25,0.25,0.25,0.25")
                 try: proportions=np.array([float(v.strip()) for v in raw_p.split(",")])
                 except ValueError: st.error("Enter valid numeric hypothesized proportions."); return
-            raw_e=None
+                    raw_e=None
+    else:
+        distribution=st.selectbox(
+            "Theoretical distribution",
+            ["Poisson"],
+            key="chi_gof_distribution"
+        )
+        lam=st.number_input(
+            "Poisson parameter (λ)",
+            min_value=0.000001,
+            value=0.89,
+            step=0.01,
+            key="chi_gof_lambda"
+        )
+        raw_e=None
+
+        '''else:
+            k_guess=len([v for v in raw_o.split(",") if v.strip()])
+            equal=st.checkbox("All categories have equal expected proportions",value=True)
+            if equal:
+                proportions=np.repeat(1.0/max(k_guess,1),max(k_guess,1))
+            else:
+                raw_p=st.text_input("Hypothesized proportions (comma-separated)", "0.25,0.25,0.25,0.25")
+                try: proportions=np.array([float(v.strip()) for v in raw_p.split(",")])
+                except ValueError: st.error("Enter valid numeric hypothesized proportions."); return
+            raw_e=None'''
         try:
             obs=np.array([float(v.strip()) for v in raw_o.split(",")])
             if expected_method == "Calculate from hypothesized proportions":
