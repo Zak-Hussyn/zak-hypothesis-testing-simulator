@@ -231,6 +231,26 @@ def run_test():
             n2=st.number_input("Group 2 size",min_value=2,value=140); x2=st.number_input("Group 2 successes",min_value=0,value=70)
         if x1>n1 or x2>n2: st.error("Success count cannot exceed its group size."); return
         d0=st.number_input("Hypothesized difference (p₁−p₂)",value=0.0)
+        if d0 == 0:
+            pooled=(x1+x2)/(n1+n2)
+            se=np.sqrt(pooled*(1-pooled)*(1/n1+1/n2))
+            stat=(x1/n1-x2/n2)/se
+            formula=r"Z=\frac{\hat p_1-\hat p_2}{\sqrt{\hat p(1-\hat p)(1/n_1+1/n_2)}}"
+            sub=f"({x1}/{n1} − {x2}/{n2}) / √[{pooled:.5f}(1−{pooled:.5f})(1/{n1}+1/{n2})]"
+            if min(n1*pooled,n1*(1-pooled),n2*pooled,n2*(1-pooled))<5:
+                st.warning("At least one pooled expected cell count is below 5; consider an exact method.")
+        else:
+            p1=x1/n1
+            p2=x2/n2
+            q1=1-p1
+            q2=1-p2
+            se=np.sqrt(p1*q1/n1+p2*q2/n2)
+            stat=((p1-p2)-d0)/se
+            formula=r"Z=\frac{(\hat p_1-\hat p_2)-\delta_0}{\sqrt{\frac{\hat p_1q_1}{n_1}+\frac{\hat p_2q_2}{n_2}}}"
+            sub=f"(({p1:.5f} − {p2:.5f}) − {d0}) / √[{p1:.5f}×{q1:.5f}/{n1} + {p2:.5f}×{q2:.5f}/{n2}]"
+        df=None
+        param="p₁−p₂"; null=d0; dist_name="Z"; dist=norm
+        '''
         if d0 != 0:
             st.warning("The conventional pooled two-proportion Z procedure tests p₁−p₂=0. For a nonzero null difference, a different method is required. Set the hypothesized difference to 0.")
             return
@@ -241,6 +261,7 @@ def run_test():
         param="p₁−p₂"; null=0; dist_name="Z"; dist=norm
         note="Independent groups; binary outcome; pooled expected successes and failures should be sufficiently large in both groups."
         if min(n1*pooled,n1*(1-pooled),n2*pooled,n2*(1-pooled))<5: st.warning("At least one pooled expected cell count is below 5; consider an exact method.")
+    '''
     elif code in ("t_1","t_pooled","t_welch"):
         if code == "t_1":
             st.markdown("**Use when:** testing one population mean with unknown population SD.")
