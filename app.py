@@ -446,8 +446,6 @@ def run_test():
                   if decision else "Do not reject H₀. The sample does not provide sufficient statistical evidence, at the selected significance level, to support the alternative hypothesis."))
 
 with st.sidebar:
-    with st.expander("User Guide", expanded=False):
-    st.markdown(""" *1. Introduction* """)
     st.header("Choose a procedure")
     st.selectbox("Statistical test", list(TESTS.keys()), key="test_name")
     st.markdown("---")
