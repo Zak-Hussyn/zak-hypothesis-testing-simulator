@@ -602,3 +602,31 @@ The purpose of this simulator is not to replace your understanding of hypothesis
 Do not merely memorise which button to click. Understand why a particular test is selected, how its statistic is calculated, and what its result tells you.
 The real objective is to develop the ability to solve and interpret hypothesis-testing problems independently.
 """)
+with st.expander("LICENSE", expanded=False):
+    st.markdown("""
+    **HYPOTHESIS TESTING SIMULATOR**
+
+**Copyright (c) 2026 Zakir Hussain**
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+**Zakir Hussain**
+Government College of Management Science, Dir KPK Pakistan.
+Email: zakk.services01@gmail.com
+""")
