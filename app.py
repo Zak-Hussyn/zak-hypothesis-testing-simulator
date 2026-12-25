@@ -605,6 +605,7 @@ The real objective is to develop the ability to solve and interpret hypothesis-t
 with st.expander("LICENSE", expanded=False):
     st.markdown("""
     HYPOTHESIS TESTING SIMULATOR
+    
 **Copyright (c) 2026 Zakir Hussain**
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
