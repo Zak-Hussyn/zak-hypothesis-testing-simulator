@@ -446,6 +446,8 @@ def run_test():
                   if decision else "Do not reject H₀. The sample does not provide sufficient statistical evidence, at the selected significance level, to support the alternative hypothesis."))
 
 with st.sidebar:
+    with st.expander("User Guide", expanded=False):
+    st.markdown(""" *1. Introduction* """)
     st.header("Choose a procedure")
     st.selectbox("Statistical test", list(TESTS.keys()), key="test_name")
     st.markdown("---")
@@ -497,10 +499,10 @@ If p-value > α, fail to reject the null hypothesis.
 **3. How to Use the Simulator:**
 Follow these steps when solving a hypothesis-testing problem.
 - Step 1: Select the appropriate test
--Step 2: Enter the sample information, hypothesized parameter, and other values requested by the selected test.
+- Step 2: Enter the sample information, hypothesized parameter, and other values requested by the selected test.
 Check your entries carefully. For example, distinguish between population standard deviation (σ) and sample standard deviation (s).
 
--Step 3: Choose the significance level (α), such as:
+- Step 3: Choose the significance level (α), such as:
 - 0.01 (1%)
 - 0.05 (5%)
 - 0.10 (10%), 
