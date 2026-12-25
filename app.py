@@ -604,8 +604,7 @@ The real objective is to develop the ability to solve and interpret hypothesis-t
 """)
 with st.expander("LICENSE", expanded=False):
     st.markdown("""
-    **HYPOTHESIS TESTING SIMULATOR**
-
+    HYPOTHESIS TESTING SIMULATOR
 **Copyright (c) 2026 Zakir Hussain**
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -627,6 +626,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 **Zakir Hussain**
-Government College of Management Science, Dir KPK Pakistan.
-Email: zakk.services01@gmail.com
+- Government College of Management Science, Dir KPK Pakistan.
+- Email: zakk.services01@gmail.com
 """)
